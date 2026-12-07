@@ -1,164 +1,117 @@
-//! SigmaOS-application-uninstallation — CLI over the persistent uninstallation store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-uninstall — remove an application and its integration.
 //!
-//! Commands:
-//!   uninstallation add <id> <name> [kind] [detail]
-//!   uninstallation list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
+//! usage: sigmaos-uninstall [options] <app-id>
+//!   app-id may be "firefox" or "firefox.desktop"
 //!
-//! Store location: `--store PATH`, `$SIGMAOS_APPLICATION_UNINSTALLATION_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/application-uninstallation.db`.
+//! Options:
+//!   --purge-config     also remove ~/.config|share|cache/<app>
+//!   --remove-package   also remove the owning package via pacman/apt/rpm
+//!   --dry-run          show what would be removed
+//!   --yes              skip confirmation
 
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use application_uninstallation::{ApplicationUninstallation, Event, Uninstallation};
+use application_uninstallation::ApplicationUninstaller;
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("sigmaos-application-uninstallation: {msg}");
+    eprintln!("sigmaos-uninstall: {msg}");
     ExitCode::FAILURE
 }
 
 fn usage() -> ! {
     eprintln!(
-        "usage: sigmaos-application-uninstallation [--store PATH] <command>\n\
+        "usage: sigmaos-uninstall [options] <app-id>\n\
          \n\
-         commands:\n\
-         \x20 uninstallation add <id> <name> [kind] [detail]\n\
-         \x20 uninstallation list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
+         options:\n\
+         \x20 --purge-config      remove user config/data dirs\n\
+         \x20 --remove-package    remove owning package via system PM\n\
+         \x20 --dry-run           list what would be removed\n\
+         \x20 --yes               skip confirmation"
     );
     std::process::exit(2);
 }
 
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_APPLICATION_UNINSTALLATION_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/application-uninstallation.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME").ok().map(|h| {
-                PathBuf::from(h).join(".local/state/sigmaos/application-uninstallation.db")
-            })
-        })
-        .unwrap_or_else(|| PathBuf::from("application-uninstallation.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-}
-
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
-    }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
-    let mut store = match ApplicationUninstallation::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
+    let mut purge_config = false;
+    let mut remove_pkg = false;
+    let mut dry_run = false;
+    let mut yes = false;
+    let mut app_id: Option<String> = None;
 
-    let mut dirty = false;
-    match cmd {
-        "uninstallation" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_uninstallation(Uninstallation {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
+    for a in std::env::args().skip(1) {
+        match a.as_str() {
+            "-h" | "--help" => usage(),
+            "--purge-config" => purge_config = true,
+            "--remove-package" => remove_pkg = true,
+            "--dry-run" => dry_run = true,
+            "--yes" | "-y" => yes = true,
+            _ if a.starts_with('-') => {
+                eprintln!("sigmaos-uninstall: unknown option {a}");
+                return ExitCode::FAILURE;
             }
-            Some("list") => {
-                for it in store.uninstallations() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
+            _ => {
+                if app_id.is_some() {
+                    eprintln!("sigmaos-uninstall: multiple app ids given");
+                    return ExitCode::FAILURE;
                 }
+                app_id = Some(a);
             }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("uninstallations: {}", store.uninstallation_count());
-            println!("events: {}", store.event_count());
-        }
-        _ => usage(),
-    }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
         }
     }
-    ExitCode::SUCCESS
+    let Some(app_id) = app_id else { usage() };
+
+    let u = ApplicationUninstaller::new();
+
+    if dry_run {
+        let desktops = u.find_desktop_files(&app_id);
+        let icons = u.find_icons(&app_id);
+        println!("would remove {} desktop file(s):", desktops.len());
+        for f in &desktops {
+            println!("  {}", f.display());
+        }
+        println!("would remove {} icon file(s):", icons.len());
+        for f in icons.iter().take(20) {
+            println!("  {}", f.display());
+        }
+        if icons.len() > 20 {
+            println!("  ... and {} more", icons.len() - 20);
+        }
+        if purge_config {
+            println!("would purge user config/data dirs");
+        }
+        if remove_pkg {
+            println!(
+                "would attempt package removal via {}",
+                u.detect_pm().map(|p| p.name()).unwrap_or("no PM")
+            );
+        }
+        return ExitCode::SUCCESS;
+    }
+
+    if !yes {
+        eprint!("Remove {app_id} and its desktop integration? [y/N] ");
+        use std::io::Write;
+        let _ = std::io::stdout().flush();
+        let mut line = String::new();
+        if std::io::stdin().read_line(&mut line).is_err()
+            || !matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes")
+        {
+            println!("aborted");
+            return ExitCode::SUCCESS;
+        }
+    }
+
+    match u.uninstall(&app_id, purge_config, remove_pkg) {
+        Ok(rep) => {
+            println!("removed {} desktop file(s)", rep.desktop_files.len());
+            println!("removed {} icon file(s)", rep.icons.len());
+            println!("removed {} config dir(s)", rep.config_dirs.len());
+            if let Some(pkg) = &rep.package_removed {
+                println!("removed package: {pkg}");
+            }
+            ExitCode::SUCCESS
+        }
+        Err(e) => fail(e),
+    }
 }
