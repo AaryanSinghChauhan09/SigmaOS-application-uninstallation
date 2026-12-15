@@ -19,17 +19,22 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-uninstall [options] <app-id>\n\
+const USAGE: &str = "usage: sigmaos-uninstall [options] <app-id>\n\
          \n\
          options:\n\
          \x20 --purge-config      remove user config/data dirs\n\
          \x20 --remove-package    remove owning package via system PM\n\
          \x20 --dry-run           list what would be removed\n\
-         \x20 --yes               skip confirmation"
-    );
+         \x20 --yes               skip confirmation";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn main() -> ExitCode {
@@ -41,7 +46,7 @@ fn main() -> ExitCode {
 
     for a in std::env::args().skip(1) {
         match a.as_str() {
-            "-h" | "--help" => usage(),
+            "-h" | "--help" => help(),
             "--purge-config" => purge_config = true,
             "--remove-package" => remove_pkg = true,
             "--dry-run" => dry_run = true,
