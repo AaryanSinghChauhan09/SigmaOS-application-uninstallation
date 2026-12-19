@@ -1,50 +1,32 @@
-# SigmaOS-SigmaOS-application-uninstallation Component Wiki
+# SigmaOS-application-uninstallation Component Wiki
 
-## Overview
-SigmaOS-SigmaOS-application-uninstallation provides Application Uninstallation for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+Application Uninstallation
 
-## Principles
-- Single Responsibility
-- SigmaOS-application-uninstallation Abstraction
-- Fail-Fast on SigmaOS-application-uninstallation Initialization Errors
-- Deterministic SigmaOS-application-uninstallation Setup
-- Clear Abstraction Over SigmaOS-application-uninstallation APIs
-- Composition over Inheritance for SigmaOS-application-uninstallation extensions
+## Component contract
 
-## Architecture
-SigmaOS-SigmaOS-application-uninstallation follows a SigmaOS-application-uninstallation pattern:
-- **SigmaOS-application-uninstallation Core**: Provides SigmaOS-application-uninstallation support, SigmaOS-application-uninstallation management, and SigmaOS-application-uninstallation tracking
-- **Management**: Supports SigmaOS-application-uninstallation management, SigmaOS-application-uninstallation configuration, and SigmaOS-application-uninstallation lifecycle
-- **Tracking**: Supports SigmaOS-application-uninstallation status, SigmaOS-application-uninstallation tracking, and SigmaOS-application-uninstallation lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-application-uninstallation configurations or unsupported SigmaOS-application-uninstallation types
+- **Provides:** component
+- **Maturity:** Implemented
+- **Language:** rust
 
-## API
-The component provides the following public APIs:
--  - Manage a SigmaOS-application-uninstallation by given configuration
--  - Register a SigmaOS-application-uninstallation by given name
--  - Get SigmaOS-application-uninstallation status and SigmaOS-application-uninstallation availability
--  - Track SigmaOS-application-uninstallation management and SigmaOS-application-uninstallation tracking
-- Error types for SigmaOS-application-uninstallation failure scenarios or unsupported SigmaOS-application-uninstallation types
+## Engineering principles
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-application-uninstallation configuration
-2. **Act**: Execute the code under test (SigmaOS-application-uninstallation init, SigmaOS-application-uninstallation management)
-3. **Assert**: Verify the expected SigmaOS-application-uninstallation results
+SigmaOS components follow fleet-wide rules: single responsibility,
+fail-fast errors, secure defaults, SOLID/GRASP, DRY/KISS/YAGNI,
+AAA + FIRST testing, SigmaOS identity only, GPL-3.0-or-later, and
+`#![forbid(unsafe_code)]` outside kernel/driver modules.
 
-Example:
+## Development & verification
 
+- Run the build/test/lint gates documented in `AGENTS.md` and `README.md`
+  before committing (e.g. `cargo build`, `cargo test`,
+  `cargo clippy -- -D warnings`, `cargo fmt --check` for Rust crates).
+- Agents must read `.agents/skills/sigmaos-application-uninstallation-maintenance/SKILL.md` before changing code, tests, manifests, or docs.
 
-## Development
-- Follows Rust best practices with 
-- SigmaOS-application-uninstallation initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-application-uninstallation failure scenarios
-- Unit tests provided for SigmaOS-application-uninstallation management and configuration
-- Integration tests for full SigmaOS-application-uninstallation system with actual SigmaOS-application-uninstallation integration
+## See Also
 
-## TODO
-- Add support for additional SigmaOS-application-uninstallation types
-- Expand SigmaOS-application-uninstallation capabilities (SigmaOS-application-uninstallation features, SigmaOS-application-uninstallation configurations, SigmaOS-application-uninstallation tracking)
-- Add lifecycle features (SigmaOS-application-uninstallation tracking, SigmaOS-application-uninstallation lifecycle, SigmaOS-application-uninstallation propagation)
-- Create integration tests with actual SigmaOS-application-uninstallation systems and SigmaOS-application-uninstallation integration
-- Implement SigmaOS-application-uninstallation persistence and SigmaOS-application-uninstallation state management
+- [Home](Home.md)
+- [SigmaOS connector](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet registry and hub
+
+---
+
+*This page summarizes registry metadata; implementation status is established from the component repository's source, CI, and release evidence.*
