@@ -1,6 +1,6 @@
 ---
 name: sigmaos-application-uninstallation-maintenance
-description: Maintain SigmaOS-application-uninstallation (system): Application Uninstallation
+description: "Maintain SigmaOS-application-uninstallation (system): Application Uninstallation"
 ---
 
 # SigmaOS-application-uninstallation Maintenance & Parity Skill
