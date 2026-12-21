@@ -7,7 +7,7 @@ description = "Application Uninstallation"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-application-uninstallation"]
 depends_on = []
 
 [maturity]
