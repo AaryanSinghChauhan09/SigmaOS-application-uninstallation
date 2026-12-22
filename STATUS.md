@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Application Uninstallation
+- **Description:** Real application removal.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-application-uninstallation` · Version `0.1.0` · Kind `deployment` · Category `Deployment`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

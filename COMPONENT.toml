@@ -3,7 +3,7 @@ name = "SigmaOS-application-uninstallation"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Application Uninstallation"
+description = "Real application removal."
 upstream = []
 
 [contract]

@@ -1,6 +1,6 @@
 # SigmaOS-application-uninstallation Component Wiki
 
-Application Uninstallation
+Real application removal.
 
 ## Component contract
 

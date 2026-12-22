@@ -1,6 +1,6 @@
 # SigmaOS-application-uninstallation
 
-- **Description:** Application Uninstallation
+- **Description:** Real application removal.
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~617 non-empty LOC
 - **Tests:** `tests/` present
