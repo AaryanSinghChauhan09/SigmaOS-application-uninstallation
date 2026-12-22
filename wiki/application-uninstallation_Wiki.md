@@ -4,7 +4,7 @@ Application Uninstallation
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-application-uninstallation`
 - **Maturity:** Implemented
 - **Language:** rust
 
