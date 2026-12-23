@@ -63,6 +63,14 @@ Architectural and reliability patterns inspired by mature open-source components
 2. Add comprehensive CLI integration tests covering invalid flags, stdin/stdout pipes, and non-zero failure paths.
 3. Publish shell completions, manpages, and clean `wiki/` documentation.
 
+### Debian-Track Readiness (Debian/Mint-style stability)
+
+1. **dpkg/apt parity** — uninstallation on the Debian track maps to
+   `apt remove`/`dpkg --purge` semantics (conffile prompts, autoremove);
+   mirror those behaviors for consistent user-facing results.
+2. **Verification** — exercise remove/purge paths in a clean trixie
+   container against the `trixie-sigmaos` suite.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
