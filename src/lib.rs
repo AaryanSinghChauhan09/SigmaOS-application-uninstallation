@@ -421,6 +421,11 @@ fn libc_geteuid() -> u32 {
 mod tests {
     use super::*;
 
+    use std::sync::Mutex;
+
+    // Tests mutate process env vars; serialize them.
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
     #[test]
     fn test_glob_match() {
         assert!(glob_match("firefox.desktop", "firefox*.desktop"));
@@ -431,6 +436,7 @@ mod tests {
 
     #[test]
     fn test_find_desktop_files_tmp() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // HOME override points .local/share/applications at a tempdir.
         let dir = std::env::temp_dir().join(format!("sigmaos-uninst-{}", std::process::id()));
         let apps = dir.join(".local/share/applications");
@@ -448,6 +454,7 @@ mod tests {
 
     #[test]
     fn test_remove_desktop_integration_tmp() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("sigmaos-uninst2-{}", std::process::id()));
         let apps = dir.join(".local/share/applications");
         std::fs::create_dir_all(&apps).unwrap();
@@ -465,6 +472,7 @@ mod tests {
 
     #[test]
     fn test_purge_user_data_tmp() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("sigmaos-uninst3-{}", std::process::id()));
         let cfg = dir.join(".config/myapp");
         std::fs::create_dir_all(&cfg).unwrap();
@@ -481,6 +489,7 @@ mod tests {
 
     #[test]
     fn test_uninstall_not_found() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("sigmaos-uninst4-{}", std::process::id()));
         std::fs::create_dir_all(dir.join(".local/share/applications")).unwrap();
         std::env::set_var("HOME", &dir);
